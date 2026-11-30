@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF 智能處理工具箱</title>
+<!-- 引入 Tailwind CSS -->
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=5x5j2muvya4g58ai4DNKxSMygu9KSFHkMdJmogKOsoExTpZLNRyshAPnml1LvKSyiz5nilkHkuDAVqO5S7hs5_Izr6-1MdCgDywCzNuKcJpLwajM1BKYkHXjaHnCrxbmISZY1BJ6pF9bL7ZoisP8fGVk6FXBHsf0CsEJzr96UCIIBB4P7DRY7zcsdxotzPFrJyctpnrr84gjmlkAfi-i12ThgmOSU1yVNHUoPNcnYBg" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly93ZWJtYWlsLmN1c3RvbXMuZ292LnR3L0VJUC93ZWJtYWlsbmV3L2Rvd25sb2FkX2RiLnBocD9tYWlsPTI0ODI4MDQ0NCZtaWQ9NzkxODA4MDkmbGFuZz16aF9UVy5CaWc1JnNyY19jaGFyc2V0PXV0Zi04JmNoYXJzZXQ9YmlnNSZkaXNwdHlwZT1hdHRhY2g"/><script src="https://cdn.tailwindcss.com"></script>
+<!-- 引入 pdf-lib -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<!-- 引入 PDF.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<!-- 引入 JSZip 用於分割後打包下載 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<!-- 引入 Tesseract.js 用於 OCR 文字辨識 -->
+<script src='https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js'></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+</script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col justify-between">
+
+<!-- 頂部導覽列 -->
+<header class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50">
+<div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+<div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+<div class="bg-red-500 text-white font-black px-2.5 py-1.5 rounded-lg text-sm tracking-wider shadow-sm">PDF</div>
+<div>
+<h1 class="font-bold text-slate-800 text-lg flex items-center gap-2">
+PDF 工具箱
+<span class="text-xs bg-red-50 text-red-600 border border-red-200 px-2 py-0.5 rounded-full font-medium">完整功能版</span>
+</h1>
+</div>
+</div>
+
+<div class="flex items-center gap-3">
+<button id="back-home-btn" onclick="goHome()" class="hidden text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-lg font-medium transition flex items-center gap-1.5 shadow-sm">
+<span>🏠</span> 返回功能選單
+</button>
+<div class="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-full font-medium flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> 純網頁端運作，免安裝
+</div>
+</div>
+</div>
+</header>
+
+<!-- 主要內容區 -->
+<main class="max-w-6xl mx-auto px-6 py-10 w-full flex-grow">
+
+<!-- ================= 檢視一：功能選單儀表板（首頁） ================= -->
+<div id="view-dashboard" class="space-y-6">
+<div class="mb-6">
+<h2 class="text-2xl font-bold text-slate-800 tracking-tight">一站式 PDF 處理工具</h2>
+<p class="text-sm text-slate-500 mt-1">請選擇您需要使用的 PDF 處理功能，所有操作皆在瀏覽器本地完成，保護您的隱私。</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+<!-- 卡片一：提取頁面 -->
+<div onclick="openTool('extract')" class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-indigo-300 transition cursor-pointer group flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl font-bold mb-4 group-hover:scale-105 transition">✂️</div>
+<h3 class="font-bold text-slate-800 text-lg mb-1 group-hover:text-indigo-600 transition">提取頁面</h3>
+<p class="text-sm text-slate-500 leading-relaxed">擷取 PDF 中的特定頁面，自由指定頁碼範圍並下載新檔案。</p>
+</div>
+<div class="mt-6 flex items-center text-xs font-semibold text-indigo-600 gap-1 opacity-0 group-hover:opacity-100 transition">立即使用 &rarr;</div>
+</div>
+
+<!-- 卡片二：合併 PDF -->
+<div onclick="openTool('merge')" class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-purple-300 transition cursor-pointer group flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-2xl font-bold mb-4 group-hover:scale-105 transition">📚</div>
+<h3 class="font-bold text-slate-800 text-lg mb-1 group-hover:text-purple-600 transition">合併 PDF</h3>
+<p class="text-sm text-slate-500 leading-relaxed">將多個 PDF 檔案合併成一個，支援自由調整順序與批次排列。</p>
+</div>
+<div class="mt-6 flex items-center text-xs font-semibold text-purple-600 gap-1 opacity-0 group-hover:opacity-100 transition">立即使用 &rarr;</div>
+</div>
+
+<!-- 卡片三：刪除頁面 -->
+<div onclick="openTool('delete-pages')" class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-rose-300 transition cursor-pointer group flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl font-bold mb-4 group-hover:scale-105 transition">🗑️</div>
+<h3 class="font-bold text-slate-800 text-lg mb-1 group-hover:text-rose-600 transition">刪除頁面</h3>
+<p class="text-sm text-slate-500 leading-relaxed">刪除 PDF 中的特定頁面，排除不要的頁碼後下載新檔案。</p>
+</div>
+<div class="mt-6 flex items-center text-xs font-semibold text-rose-600 gap-1 opacity-0 group-hover:opacity-100 transition">立即使用 &rarr;</div>
+</div>
+
+<!-- 卡片四：旋轉頁面 -->
+<div onclick="openTool('rotate-pages')" class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-amber-300 transition cursor-pointer group flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl font-bold mb-4 group-hover:scale-105 transition">🔄</div>
+<h3 class="font-bold text-slate-800 text-lg mb-1 group-hover:text-amber-600 transition">旋轉頁面</h3>
+<p class="text-sm text-slate-500 leading-relaxed">旋轉 PDF 中的頁面方向（支援 90°、180°、270° 旋轉）。</p>
+</div>
+<div class="mt-6 flex items-center text-xs font-semibold text-amber-600 gap-1 opacity-0 group-hover:opacity-100 transition">立即使用 &rarr;</div>
+</div>
+
+<!-- 卡片五：分割 PDF -->
+<div onclick="openTool('split-pdf')" class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-teal-300 transition cursor-pointer group flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-2xl font-bold mb-4 group-hover:scale-105 transition">✂️</div>
+<h3 class="font-bold text-slate-800 text-lg mb-1 group-hover:text-teal-600 transition">分割 PDF</h3>
+<p class="text-sm text-slate-500 leading-relaxed">將 PDF 按頁數、範圍或拆成單頁分割成多個檔案並打包下載。</p>
+</div>
+<div class="mt-6 flex items-center text-xs font-semibold text-teal-600 gap-1 opacity-0 group-hover:opacity-100 transition">立即使用 &rarr;</div>
+</div>
+
+<!-- 卡片六：壓縮 PDF -->
+<div onclick="openTool('compress-pdf')" class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-cyan-300 transition cursor-pointer group flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-2xl font-bold mb-4 group-hover:scale-105 transition">🗜️</div>
+<h3 class="font-bold text-slate-800 text-lg mb-1 group-hover:text-cyan-600 transition">壓縮 PDF</h3>
+<p class="text-sm text-slate-500 leading-relaxed">減少 PDF 檔案大小（提供 4 種壓縮等級供您自由選擇）。</p>
+</div>
+<div class="mt-6 flex items-center text-xs font-semibold text-cyan-600 gap-1 opacity-0 group-hover:opacity-100 transition">立即使用 &rarr;</div>
+</div>
+
+<!-- 卡片七：OCR 文字辨識 -->
+<div onclick="openTool('ocr-pdf')" class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-blue-300 transition cursor-pointer group flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl font-bold mb-4 group-hover:scale-105 transition">👁️</div>
+<h3 class="font-bold text-slate-800 text-lg mb-1 group-hover:text-blue-600 transition">OCR 文字辨識[span_0](start_span)[span_0](end_span)</h3>
+<p class="text-sm text-slate-500 leading-relaxed">將 PDF 掃描檔或文件透過 OCR 辨識繁體中文與英文文字[span_1](start_span)[span_1](end_span)。</p>
+</div>
+<div class="mt-6 flex items-center text-xs font-semibold text-blue-600 gap-1 opacity-0 group-hover:opacity-100 transition">立即使用 &rarr;</div>
+</div>
+
+<!-- 卡片八：加入頁碼 -->
+<div onclick="openTool('add-page-numbers')" class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-emerald-300 transition cursor-pointer group flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl font-bold mb-4 group-hover:scale-105 transition">🔢</div>
+<h3 class="font-bold text-slate-800 text-lg mb-1 group-hover:text-emerald-600 transition">加入頁碼</h3>
+<p class="text-sm text-slate-500 leading-relaxed">為 PDF 的每一頁自動印上頁碼（支援自訂位置與格式）。</p>
+</div>
+<div class="mt-6 flex items-center text-xs font-semibold text-emerald-600 gap-1 opacity-0 group-hover:opacity-100 transition">立即使用 &rarr;</div>
+</div>
+
+<!-- 卡片九：解除密碼 -->
+<div onclick="openTool('unlock-pdf')" class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-orange-300 transition cursor-pointer group flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-2xl font-bold mb-4 group-hover:scale-105 transition">🔓</div>
+<h3 class="font-bold text-slate-800 text-lg mb-1 group-hover:text-orange-600 transition">解除密碼</h3>
+<p class="text-sm text-slate-500 leading-relaxed">輸入密碼解鎖受密碼保護的 PDF，下載後開啟不再需要密碼。</p>
+</div>
+<div class="mt-6 flex items-center text-xs font-semibold text-orange-600 gap-1 opacity-0 group-hover:opacity-100 transition">立即使用 &rarr;</div>
+</div>
+
+</div>
+</div>
+
+
+<!-- ================= 檢視二：提取頁面工具介面 ================= -->
+<div id="view-extract" class="hidden space-y-6 max-w-3xl mx-auto">
+<div class="flex items-center gap-3 mb-2">
+<span class="text-3xl">✂️</span>
+<div>
+<h2 class="text-xl font-bold text-slate-800">提取頁面工具</h2>
+<p class="text-sm text-slate-500">上傳 PDF 檔案並輸入您希望保留的頁碼範圍。</p>
+</div>
+</div>
+
+<div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-5 text-sm text-indigo-900 space-y-2">
+<div class="font-bold flex items-center gap-1.5 text-indigo-950"><span>💡</span> 功能說明與使用提示</div>
+<ul class="list-disc list-inside space-y-1 text-xs text-indigo-800 leading-relaxed">
+<li>本工具允許您從大型 PDF 檔案中，挑選出指定的頁面並獨立另存成一個新的 PDF 檔案。</li>
+<li>頁碼輸入支援個別頁碼或連續範圍，例如：<code class="bg-white px-1 py-0.5 rounded border border-indigo-200 font-mono">1-3, 5, 8-10</code>。</li>
+</ul>
+<div class="mt-2 pt-2 border-t border-indigo-200/60 flex items-start gap-1.5 text-xs text-amber-800 font-medium">
+<span>⚠️</span> <span><strong>安全提示：</strong> 所有檔案處理皆於您的瀏覽器本地端運作，伺服器不會保存您的任何檔案，請安心使用。</span>
+</div>
+</div>
+
+<div id="extract-upload-section" class="bg-white rounded-2xl shadow-sm border-2 border-dashed border-slate-300 p-10 text-center transition hover:border-indigo-500 cursor-pointer">
+<div class="max-w-md mx-auto">
+<div class="text-indigo-600 text-5xl mb-3">📁</div>
+<h2 class="text-lg font-semibold text-slate-700 mb-1">將 PDF 檔案拖曳至此處，或</h2>
+<label class="cursor-pointer text-indigo-600 hover:text-indigo-700 font-semibold underline inline-block mb-3">
+點擊這裡選擇檔案
+<input type="file" id="extract-file-input" accept="application/pdf" class="hidden">
+</label>
+<p class="text-xs text-slate-400">檔案安全留在您的裝置中，絕不上傳伺服器。</p>
+</div>
+</div>
+<div id="extract-workspace-section" class="hidden space-y-6">
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-wrap items-center justify-between gap-4">
+<div>
+<h3 id="extract-file-name" class="font-bold text-slate-700 text-lg">filename.pdf</h3>
+<p id="extract-file-info" class="text-sm text-slate-500">共 0 頁</p>
+</div>
+<button id="extract-reupload-btn" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-lg font-medium transition">重新上傳檔案</button>
+</div>
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+<h4 class="font-bold text-slate-700 flex items-center gap-2"><span>📝</span> 設定要擷取的頁面</h4>
+<div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4 text-sm text-indigo-900 space-y-1">
+<p class="font-semibold">請輸入您想保留的頁碼或範圍：</p>
+<p class="text-indigo-700 text-xs">例如：<code class="bg-white px-1.5 py-0.5 rounded border border-indigo-200 font-mono">1-3, 5, 8-10</code></p>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+<input type="text" id="page-range-input" placeholder="例如: 1-5, 8, 11-15" class="flex-grow border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+<button id="extract-submit-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-medium shadow transition flex items-center gap-2 whitespace-nowrap"><span>📥</span> 下載擷取後的 PDF</button>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- ================= 檢視三：合併 PDF 工具介面 ================= -->
+<div id="view-merge" class="hidden space-y-6 max-w-3xl mx-auto">
+<div class="flex items-center gap-3 mb-2">
+<span class="text-3xl">📚</span>
+<div>
+<h2 class="text-xl font-bold text-slate-800">合併 PDF 工具</h2>
+<p class="text-sm text-slate-500">上傳多個 PDF 檔案並自由調整順序進行合併。</p>
+</div>
+</div>
+
+<div class="bg-purple-50 border border-purple-200 rounded-2xl p-5 text-sm text-purple-900 space-y-2">
+<div class="font-bold flex items-center gap-1.5 text-purple-950"><span>💡</span> 功能說明與使用提示</div>
+<ul class="list-disc list-inside space-y-1 text-xs text-purple-800 leading-relaxed">
+<li>可同時選取或多次新增多個 PDF 檔案，並透過列表中的「▲ 上移」與「▼ 下移」按鈕來自由調整排列順序。</li>
+<li>合併後的檔案將會依據您調整好的清單順序由上到下組合。</li>
+</ul>
+<div class="mt-2 pt-2 border-t border-purple-200/60 flex items-start gap-1.5 text-xs text-amber-800 font-medium">
+<span>⚠️</span> <span><strong>安全提示：</strong> 檔案過多或檔案過大時，合併需要短暫的瀏覽器運算時間，請耐心等候瀏覽器回應。</span>
+</div>
+</div>
+
+<div id="merge-upload-section" class="bg-white rounded-2xl shadow-sm border-2 border-dashed border-slate-300 p-10 text-center transition hover:border-purple-500 cursor-pointer">
+<div class="max-w-md mx-auto">
+<div class="text-purple-600 text-5xl mb-3">📁</div>
+<h2 class="text-lg font-semibold text-slate-700 mb-1">將多個 PDF 檔案拖曳至此處，或</h2>
+<label class="cursor-pointer text-purple-600 hover:text-purple-700 font-semibold underline inline-block mb-3">
+點擊這裡選擇多個檔案
+<input type="file" id="merge-file-input" accept="application/pdf" multiple class="hidden">
+</label>
+<p class="text-xs text-slate-400">可同時選取或多次新增多個 PDF 檔案。</p>
+</div>
+</div>
+<div id="merge-workspace-section" class="hidden space-y-6">
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div>
+<h3 class="font-bold text-slate-700 text-lg">已上傳的 PDF 列表</h3>
+<p id="merge-file-count" class="text-sm text-slate-500">已選擇 0 個檔案</p>
+</div>
+<div class="flex items-center gap-2">
+<label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm px-4 py-2 rounded-xl font-medium transition">
+＋ 繼續新增檔案
+<input type="file" id="merge-add-more-input" accept="application/pdf" multiple class="hidden">
+</label>
+<button id="merge-clear-btn" class="text-sm bg-rose-50 hover:bg-rose-100 text-rose-600 px-4 py-2 rounded-xl font-medium transition">清空列表</button>
+</div>
+</div>
+<div id="merge-file-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+<div class="pt-4 border-t border-slate-100 flex justify-end">
+<button id="merge-submit-btn" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-xl font-medium shadow transition flex items-center gap-2"><span>🔗</span> 開始合併並下載 PDF</button>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- ================= 檢視四：刪除頁面工具介面 ================= -->
+<div id="view-delete-pages" class="hidden space-y-6 max-w-3xl mx-auto">
+<div class="flex items-center gap-3 mb-2">
+<span class="text-3xl">🗑️</span>
+<div>
+<h2 class="text-xl font-bold text-slate-800">刪除頁面工具</h2>
+<p class="text-sm text-slate-500">上傳 PDF 檔案並輸入您希望刪除（排除）的頁碼範圍。</p>
+</div>
+</div>
+
+<div class="bg-rose-50 border border-rose-200 rounded-2xl p-5 text-sm text-rose-900 space-y-2">
+<div class="font-bold flex items-center gap-1.5 text-rose-950"><span>💡</span> 功能說明與使用提示</div>
+<ul class="list-disc list-inside space-y-1 text-xs text-rose-800 leading-relaxed">
+<li>輸入您想要從 PDF 中移除的頁碼，其餘未被選到的頁面將會自動保留並組合為新檔案。</li>
+<li>支援單頁與區間刪除格式，例如：<code class="bg-white px-1 py-0.5 rounded border border-rose-200 font-mono">2, 4, 10-12</code>。</li>
+</ul>
+<div class="mt-2 pt-2 border-t border-rose-200/60 flex items-start gap-1.5 text-xs text-amber-800 font-medium">
+<span>⚠️</span> <span><strong>注意警語：</strong> 請確認您沒有誤刪重要頁面。若將所有頁面全數刪除將無法產生新檔案。</span>
+</div>
+</div>
+
+<div id="delete-upload-section" class="bg-white rounded-2xl shadow-sm border-2 border-dashed border-slate-300 p-10 text-center transition hover:border-rose-500 cursor-pointer">
+<div class="max-w-md mx-auto">
+<div class="text-rose-600 text-5xl mb-3">📁</div>
+<h2 class="text-lg font-semibold text-slate-700 mb-1">將 PDF 檔案拖曳至此處，或</h2>
+<label class="cursor-pointer text-rose-600 hover:text-rose-700 font-semibold underline inline-block mb-3">
+點擊這裡選擇檔案
+<input type="file" id="delete-file-input" accept="application/pdf" class="hidden">
+</label>
+<p class="text-xs text-slate-400">檔案安全留在您的裝置中，絕不上傳伺服器。</p>
+</div>
+</div>
+<div id="delete-workspace-section" class="hidden space-y-6">
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-wrap items-center justify-between gap-4">
+<div>
+<h3 id="delete-file-name" class="font-bold text-slate-700 text-lg">filename.pdf</h3>
+<p id="delete-file-info" class="text-sm text-slate-500">共 0 頁</p>
+</div>
+<button id="delete-reupload-btn" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-lg font-medium transition">重新上傳檔案</button>
+</div>
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+<h4 class="font-bold text-slate-700 flex items-center gap-2"><span>❌</span> 設定要刪除的頁面</h4>
+<div class="bg-rose-50 border border-rose-100 rounded-xl p-4 text-sm text-rose-900 space-y-1">
+<p class="font-semibold">請輸入您想刪除的頁碼或範圍：</p>
+<p class="text-rose-700 text-xs">例如：<code class="bg-white px-1.5 py-0.5 rounded border border-rose-200 font-mono">2, 4, 10-12</code>（其餘頁面將會保留）</p>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+<input type="text" id="delete-range-input" placeholder="例如: 2, 5, 8-10" class="flex-grow border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 bg-white">
+<button id="delete-submit-btn" class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 rounded-xl font-medium shadow transition flex items-center gap-2 whitespace-nowrap"><span>🗑️</span> 下載刪除頁面後的 PDF</button>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- ================= 檢視五：旋轉頁面工具介面 ================= -->
+<div id="view-rotate-pages" class="hidden space-y-6 max-w-3xl mx-auto">
+<div class="flex items-center gap-3 mb-2">
+<span class="text-3xl">🔄</span>
+<div>
+<h2 class="text-xl font-bold text-slate-800">旋轉頁面工具</h2>
+<p class="text-sm text-slate-500">上傳 PDF 檔案，選擇旋轉角度與指定頁面進行旋轉。</p>
+</div>
+</div>
+
+<div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 text-sm text-amber-900 space-y-2">
+<div class="font-bold flex items-center gap-1.5 text-amber-950"><span>💡</span> 功能說明與使用提示</div>
+<ul class="list-disc list-inside space-y-1 text-xs text-amber-800 leading-relaxed">
+<li>可依需求指定 90 度、180 度或 270 度旋轉方向，並可選擇特定頁面或輸入 <code class="bg-white px-1 py-0.5 rounded border border-amber-200 font-mono">all</code> 代表全文件旋轉。</li>
+</ul>
+<div class="mt-2 pt-2 border-t border-amber-200/60 flex items-start gap-1.5 text-xs text-amber-800 font-medium">
+<span>⚠️</span> <span><strong>提示：</strong> 若原本頁面已經有部分角度傾斜，重複旋轉可能會導致方向不如預期，請以預覽結果為主。</span>
+</div>
+</div>
+
+<div id="rotate-upload-section" class="bg-white rounded-2xl shadow-sm border-2 border-dashed border-slate-300 p-10 text-center transition hover:border-amber-500 cursor-pointer">
+<div class="max-w-md mx-auto">
+<div class="text-amber-600 text-5xl mb-3">📁</div>
+<h2 class="text-lg font-semibold text-slate-700 mb-1">將 PDF 檔案拖曳至此處，或</h2>
+<label class="cursor-pointer text-amber-600 hover:text-amber-700 font-semibold underline inline-block mb-3">
+點擊這裡選擇檔案
+<input type="file" id="rotate-file-input" accept="application/pdf" class="hidden">
+</label>
+<p class="text-xs text-slate-400">檔案安全留在您的裝置中，絕不上傳伺服器。</p>
+</div>
+</div>
+<div id="rotate-workspace-section" class="hidden space-y-6">
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-wrap items-center justify-between gap-4">
+<div>
+<h3 id="rotate-file-name" class="font-bold text-slate-700 text-lg">filename.pdf</h3>
+<p id="rotate-file-info" class="text-sm text-slate-500">共 0 頁</p>
+</div>
+<button id="rotate-reupload-btn" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-lg font-medium transition">重新上傳檔案</button>
+</div>
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+<div class="space-y-2">
+<label class="font-bold text-slate-700 block text-sm">選擇旋轉角度</label>
+<div class="grid grid-cols-3 gap-3">
+<label class="cursor-pointer border-2 border-amber-500 bg-amber-50/50 rounded-xl p-3 text-center transition flex flex-col items-center justify-center gap-1 select-none" onclick="setRotateAngle(90, this)">
+<span class="text-lg font-bold text-amber-700">90°</span>
+<span class="text-xs text-amber-600">順時針 90 度</span>
+</label>
+<label class="cursor-pointer border-2 border-slate-200 bg-white rounded-xl p-3 text-center transition flex flex-col items-center justify-center gap-1 select-none" onclick="setRotateAngle(180, this)">
+<span class="text-lg font-bold text-slate-700">180°</span>
+<span class="text-xs text-slate-500">旋轉 180 度</span>
+</label>
+<label class="cursor-pointer border-2 border-slate-200 bg-white rounded-xl p-3 text-center transition flex flex-col items-center justify-center gap-1 select-none" onclick="setRotateAngle(270, this)">
+<span class="text-lg font-bold text-slate-700">270°</span>
+<span class="text-xs text-slate-500">逆時針 90 度</span>
+</label>
+</div>
+</div>
+<div class="space-y-2">
+<label class="font-bold text-slate-700 block text-sm">套用頁面範圍</label>
+<div class="bg-amber-50 border border-amber-100 rounded-xl p-4 text-sm text-amber-900 space-y-1">
+<p class="font-semibold">請輸入要旋轉的頁碼或範圍：</p>
+<p class="text-amber-700 text-xs">例如：輸入 <code class="bg-white px-1.5 py-0.5 rounded border border-amber-200 font-mono">1-5, 8</code> 或直接輸入 <code class="bg-white px-1.5 py-0.5 rounded border border-amber-200 font-mono">all</code> 代表旋轉全頁</p>
+</div>
+<input type="text" id="rotate-range-input" placeholder="例如: 1-3, 5 或 all" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white">
+</div>
+<div class="pt-2 flex justify-end">
+<button id="rotate-submit-btn" class="bg-amber-600 hover:bg-amber-700 text-white px-6 py-3 rounded-xl font-medium shadow transition flex items-center gap-2"><span>🔄</span> 開始旋轉並下載 PDF</button>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- ================= 檢視六：分割 PDF 工具介面 ================= -->
+<div id="view-split-pdf" class="hidden space-y-6 max-w-3xl mx-auto">
+<div class="flex items-center gap-3 mb-2">
+<span class="text-3xl">✂️</span>
+<div>
+<h2 class="text-xl font-bold text-slate-800">分割 PDF 工具</h2>
+<p class="text-sm text-slate-500">上傳 PDF 檔案，選擇分割模式與設定，打包下載多個分割後的 PDF。</p>
+</div>
+</div>
+
+<div class="bg-teal-50 border border-teal-200 rounded-2xl p-5 text-sm text-teal-900 space-y-2">
+<div class="font-bold flex items-center gap-1.5 text-teal-950"><span>💡</span> 功能說明與使用提示</div>
+<ul class="list-disc list-inside space-y-1 text-xs text-teal-800 leading-relaxed">
+<li>提供「按頁數」、「按範圍」或「拆成單頁」三種模式，完成後會自動打包為 ZIP 壓縮檔供您下載。</li>
+</ul>
+<div class="mt-2 pt-2 border-t border-teal-200/60 flex items-start gap-1.5 text-xs text-amber-800 font-medium">
+<span>⚠️</span> <span><strong>提示：</strong> 若頁數極多，打包 ZIP 可能會佔用較多記憶體，建議分批處理。</span>
+</div>
+</div>
+
+<div id="split-upload-section" class="bg-white rounded-2xl shadow-sm border-2 border-dashed border-slate-300 p-10 text-center transition hover:border-teal-500 cursor-pointer">
+<div class="max-w-md mx-auto">
+<div class="text-teal-600 text-5xl mb-3">📁</div>
+<h2 class="text-lg font-semibold text-slate-700 mb-1">將 PDF 檔案拖曳至此處，或</h2>
+<label class="cursor-pointer text-teal-600 hover:text-teal-700 font-semibold underline inline-block mb-3">
+點擊這裡選擇檔案
+<input type="file" id="split-file-input" accept="application/pdf" class="hidden">
+</label>
+<p class="text-xs text-slate-400">檔案安全留在您的裝置中，絕不上傳伺服器。</p>
+</div>
+</div>
+<div id="split-workspace-section" class="hidden space-y-6">
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-wrap items-center justify-between gap-4">
+<div>
+<h3 id="split-file-name" class="font-bold text-slate-700 text-lg">filename.pdf</h3>
+<p id="split-file-info" class="text-sm text-slate-500">共 0 頁</p>
+</div>
+<button id="split-reupload-btn" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-lg font-medium transition">重新上傳檔案</button>
+</div>
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+<div class="space-y-3">
+<label class="font-bold text-slate-700 block text-sm">分割模式：</label>
+<div class="space-y-2.5">
+<label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl border border-slate-200 hover:border-teal-400 bg-slate-50 transition">
+<input type="radio" name="split-mode" value="pages" checked onchange="toggleSplitMode('pages')" class="w-4 h-4 text-teal-600 focus:ring-teal-500">
+<div><span class="font-semibold text-slate-800 text-sm">按頁數分割（例如：每 5 頁一個檔案）</span></div>
+</label>
+<label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl border border-slate-200 hover:border-teal-400 bg-slate-50 transition">
+<input type="radio" name="split-mode" value="ranges" onchange="toggleSplitMode('ranges')" class="w-4 h-4 text-teal-600 focus:ring-teal-500">
+<div><span class="font-semibold text-slate-800 text-sm">按範圍分割（例如：1-3, 4-7, 8-10）</span></div>
+</label>
+<label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl border border-slate-200 hover:border-teal-400 bg-slate-50 transition">
+<input type="radio" name="split-mode" value="single" onchange="toggleSplitMode('single')" class="w-4 h-4 text-teal-600 focus:ring-teal-500">
+<div><span class="font-semibold text-slate-800 text-sm">拆成單頁（每頁一個檔案）</span></div>
+</label>
+</div>
+</div>
+<div id="split-input-container" class="space-y-2">
+<label id="split-input-label" class="font-bold text-slate-700 block text-sm">輸入每個檔案包含的頁數：</label>
+<input type="text" id="split-param-input" value="5" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
+<p id="split-input-hint" class="text-xs text-slate-500">範例：5（表示每 5 頁分成一個檔案）</p>
+</div>
+<div class="pt-2 flex justify-end">
+<button id="split-submit-btn" class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-3 rounded-xl font-medium shadow transition flex items-center gap-2"><span>✂️</span> 開始分割並打包下載</button>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- ================= 檢視七：壓縮 PDF 工具介面 ================= -->
+<div id="view-compress-pdf" class="hidden space-y-6 max-w-3xl mx-auto">
+<div class="flex items-center gap-3 mb-2">
+<span class="text-3xl">🗜️</span>
+<div>
+<h2 class="text-xl font-bold text-slate-800">PDF 壓縮工具</h2>
+<p class="text-sm text-slate-500">減少 PDF 檔案大小，選擇適合的壓縮等級並下載。</p>
+</div>
+</div>
+
+<div class="bg-cyan-50 border border-cyan-200 rounded-2xl p-5 text-sm text-cyan-900 space-y-2">
+<div class="font-bold flex items-center gap-1.5 text-cyan-950"><span>💡</span> 功能說明與使用提示</div>
+<ul class="list-disc list-inside space-y-1 text-xs text-cyan-800 leading-relaxed">
+<li>提供低、中、高、最大 4 種壓縮等級，透過最佳化內部圖像來減少整體檔案體積。</li>
+</ul>
+<div class="mt-2 pt-2 border-t border-cyan-200/60 flex items-start gap-1.5 text-xs text-amber-800 font-medium">
+<span>⚠️</span> <span><strong>警語提示：</strong> 選擇「最大壓縮」或「高度壓縮」會降低圖片清晰度，若 PDF 包含精細圖表或合約小字，建議使用「低度」或「中度壓縮」。</span>
+</div>
+</div>
+
+<div id="compress-upload-section" class="bg-white rounded-2xl shadow-sm border-2 border-dashed border-slate-300 p-10 text-center transition hover:border-cyan-500 cursor-pointer">
+<div class="max-w-md mx-auto">
+<div class="text-cyan-600 text-5xl mb-3">📁</div>
+<h2 class="text-lg font-semibold text-slate-700 mb-1">將 PDF 檔案拖曳至此處，或</h2>
+<label class="cursor-pointer text-cyan-600 hover:text-cyan-700 font-semibold underline inline-block mb-3">
+點擊這裡選擇 PDF 檔案
+<input type="file" id="compress-file-input" accept="application/pdf" class="hidden">
+</label>
+<p class="text-xs text-slate-400">檔案完全在您的瀏覽器中處理，安全且不會上傳至伺服器。</p>
+</div>
+</div>
+
+<div id="compress-workspace-section" class="hidden space-y-6">
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-wrap items-center justify-between gap-4">
+<div>
+<h3 id="compress-file-name" class="font-bold text-slate-700 text-lg">filename.pdf</h3>
+<p id="compress-file-info" class="text-sm text-slate-500">共 0 頁 (原始大小: 0 KB)</p>
+</div>
+<button id="compress-reupload-btn" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-lg font-medium transition">重新上傳檔案</button>
+</div>
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+<div class="space-y-3">
+<label class="font-bold text-slate-700 block text-sm">選擇壓縮等級：</label>
+<div class="space-y-2.5">
+<label class="flex items-start gap-3 cursor-pointer p-3.5 rounded-xl border border-slate-200 hover:border-cyan-400 bg-slate-50 transition">
+<input type="radio" name="compress-level" value="low" class="w-4 h-4 text-cyan-600 focus:ring-cyan-500 mt-0.5">
+<div>
+<span class="font-semibold text-slate-800 text-sm block">低度壓縮</span>
+<span class="text-xs text-slate-500">保留較高品質，檔案較大（約縮小 20-30%）</span>
+</div>
+</label>
+
+<label class="flex items-start gap-3 cursor-pointer p-3.5 rounded-xl border-2 border-cyan-500 bg-cyan-50/40 transition">
+<input type="radio" name="compress-level" value="medium" checked class="w-4 h-4 text-cyan-600 focus:ring-cyan-500 mt-0.5">
+<div>
+<span class="font-semibold text-slate-800 text-sm block">中度壓縮</span>
+<span class="text-xs text-slate-500">平衡品質與檔案大小（約縮小 40-50%）</span>
+</div>
+</label>
+
+<label class="flex items-start gap-3 cursor-pointer p-3.5 rounded-xl border border-slate-200 hover:border-cyan-400 bg-slate-50 transition">
+<input type="radio" name="compress-level" value="high" class="w-4 h-4 text-cyan-600 focus:ring-cyan-500 mt-0.5">
+<div>
+<span class="font-semibold text-slate-800 text-sm block">高度壓縮</span>
+<span class="text-xs text-slate-500">較大壓縮率，品質略降（約縮小 60-70%）</span>
+</div>
+</label>
+
+<label class="flex items-start gap-3 cursor-pointer p-3.5 rounded-xl border border-slate-200 hover:border-cyan-400 bg-slate-50 transition">
+<input type="radio" name="compress-level" value="max" class="w-4 h-4 text-cyan-600 focus:ring-cyan-500 mt-0.5">
+<div>
+<span class="font-semibold text-slate-800 text-sm block">最大壓縮</span>
+<span class="text-xs text-slate-500">最小檔案，品質明顯降低（約縮小 70-80%）</span>
+</div>
+</label>
+</div>
+</div>
+
+<div id="compress-progress-container" class="hidden space-y-2">
+<div class="flex justify-between text-xs text-slate-600 font-medium">
+<span id="compress-status-text">正在處理壓縮...</span>
+<span id="compress-progress-pct">0%</span>
+</div>
+<div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+<div id="compress-progress-bar" class="bg-cyan-600 h-2 rounded-full w-0 transition-all duration-200"></div>
+</div>
+</div>
+
+<div class="pt-2 flex justify-end">
+<button id="compress-submit-btn" class="bg-cyan-600 hover:bg-cyan-700 text-white px-6 py-3 rounded-xl font-medium shadow transition flex items-center gap-2"><span>🗜️</span> 開始壓縮</button>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- ================= 檢視八：OCR 文字辨識工具介面 ================= -->
+<div id="view-ocr-pdf" class="hidden space-y-6 max-w-4xl mx-auto">
+<div class="flex items-center gap-3 mb-2">
+<span class="text-3xl">👁️</span>
+<div>
+<h2 class="text-xl font-bold text-slate-800">OCR 文字辨識工具[span_2](start_span)[span_2](end_span)</h2>
+<p class="text-sm text-slate-500">上傳 PDF 檔案，自動辨識頁面中的繁體中文與英文文字[span_3](start_span)[span_3](end_span)，並直接顯示於區塊中[span_4](start_span)[span_4](end_span)。</p>
+</div>
+</div>
+
+<div class="bg-blue-50 border border-blue-200 rounded-2xl p-5 text-sm text-blue-900 space-y-2">
+<div class="font-bold flex items-center gap-1.5 text-blue-950"><span>💡</span> 功能說明與使用提示</div>
+<ul class="list-disc list-inside space-y-1 text-xs text-blue-800 leading-relaxed">
+<li>支援繁體中文與英文的圖文光學辨識（OCR）[span_5](start_span)[span_5](end_span)，可切換不同頁碼進行辨識。</li>
+</ul>
+<div class="mt-2 pt-2 border-t border-blue-200/60 flex items-start gap-1.5 text-xs text-amber-800 font-medium">
+<span>⚠️</span> <span><strong>提示：</strong> 辨識速度取決於您的電腦效能與 PDF 頁面圖檔解析度。手寫字、模糊掃描檔或特殊藝術字體可能會影響辨識正確率。</span>
+</div>
+</div>
+
+<div id="ocr-upload-section" class="bg-white rounded-2xl shadow-sm border-2 border-dashed border-slate-300 p-10 text-center transition hover:border-blue-500 cursor-pointer">
+<div class="max-w-md mx-auto">
+<div class="text-blue-600 text-5xl mb-3">📁</div>
+<h2 class="text-lg font-semibold text-slate-700 mb-1">將 PDF 檔案拖曳至此處，或</h2>
+<label class="cursor-pointer text-blue-600 hover:text-blue-700 font-semibold underline inline-block mb-3">
+點擊這裡選擇 PDF 檔案
+<input type="file" id="ocr-file-input" accept="application/pdf" class="hidden">
+</label>
+<p class="text-xs text-slate-400">支援繁體中文與英文 OCR 辨識，完全在瀏覽器中安全運作。</p>
+</div>
+</div>
+
+<div id="ocr-workspace-section" class="hidden space-y-6">
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-wrap items-center justify-between gap-4">
+<div>
+<h3 id="ocr-file-name" class="font-bold text-slate-700 text-lg">filename.pdf</h3>
+<p id="ocr-file-info" class="text-sm text-slate-500">共 0 頁</p>
+</div>
+<button id="ocr-reupload-btn" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-lg font-medium transition">重新上傳檔案</button>
+</div>
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<label class="font-bold text-slate-700 text-sm">選擇要辨識的頁面：</label>
+<select id="ocr-page-select" class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+<!-- 動態填入頁碼 -->
+</select>
+</div>
+<div class="flex items-center gap-2">
+<button id="ocr-copy-btn" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-lg font-medium transition flex items-center gap-1.5"><span>📋</span> 複製文字</button>
+<button id="ocr-download-txt-btn" class="text-sm bg-blue-50 hover:bg-blue-100 text-blue-700 px-4 py-2 rounded-lg font-medium transition flex items-center gap-1.5"><span>💾</span> 下載文字檔</button>
+</div>
+</div>
+
+<div id="ocr-progress-container" class="hidden space-y-2">
+<div class="flex justify-between text-xs text-slate-600 font-medium">
+<span id="ocr-status-text">正在初始化 OCR 引擎 (繁中+英文)[span_6](start_span)[span_6](end_span)...</span>
+<span id="ocr-progress-pct">0%</span>
+</div>
+<div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+<div id="ocr-progress-bar" class="bg-blue-600 h-2 rounded-full w-0 transition-all duration-200"></div>
+</div>
+</div>
+
+<div class="space-y-2">
+<label class="font-bold text-slate-700 block text-sm">辨識結果內容[span_7](start_span)[span_7](end_span)：</label>
+<textarea id="ocr-result-textarea" readonly rows="12" placeholder="辨識出的文字將會顯示在這裡..." class="w-full border border-slate-300 rounded-xl p-4 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50 text-slate-700 leading-relaxed"></textarea>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- ================= 檢視九：加入頁碼工具介面 ================= -->
+<div id="view-add-page-numbers" class="hidden space-y-6 max-w-3xl mx-auto">
+<div class="flex items-center gap-3 mb-2">
+<span class="text-3xl">🔢</span>
+<div>
+<h2 class="text-xl font-bold text-slate-800">加入頁碼工具</h2>
+<p class="text-sm text-slate-500">為 PDF 每一頁自動加上頁碼，支援選擇顯示位置與格式。</p>
+</div>
+</div>
+
+<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-sm text-emerald-900 space-y-2">
+<div class="font-bold flex items-center gap-1.5 text-emerald-950"><span>💡</span> 功能說明與使用提示</div>
+<ul class="list-disc list-inside space-y-1 text-xs text-emerald-800 leading-relaxed">
+<li>可自由設定頁碼位置（置底、置頂等）以及顯示格式（如「第 X 頁」或「X / Y」）。</li>
+</ul>
+<div class="mt-2 pt-2 border-t border-emerald-200/60 flex items-start gap-1.5 text-xs text-amber-800 font-medium">
+<span>⚠️</span> <span><strong>提示：</strong> 頁碼將會直接疊加在 PDF 頁面指定的位置上，若頁面底部有重要文字或圖表，請選擇合適的位置或留白。</span>
+</div>
+</div>
+
+<div id="pagenum-upload-section" class="bg-white rounded-2xl shadow-sm border-2 border-dashed border-slate-300 p-10 text-center transition hover:border-emerald-500 cursor-pointer">
+<div class="max-w-md mx-auto">
+<div class="text-emerald-600 text-5xl mb-3">📁</div>
+<h2 class="text-lg font-semibold text-slate-700 mb-1">將 PDF 檔案拖曳至此處，或</h2>
+<label class="cursor-pointer text-emerald-600 hover:text-emerald-700 font-semibold underline inline-block mb-3">
+點擊這裡選擇 PDF 檔案
+<input type="file" id="pagenum-file-input" accept="application/pdf" class="hidden">
+</label>
+<p class="text-xs text-slate-400">檔案完全在您的瀏覽器中處理，安全且不會上傳至伺服器。</p>
+</div>
+</div>
+
+<div id="pagenum-workspace-section" class="hidden space-y-6">
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-wrap items-center justify-between gap-4">
+<div>
+<h3 id="pagenum-file-name" class="font-bold text-slate-700 text-lg">filename.pdf</h3>
+<p id="pagenum-file-info" class="text-sm text-slate-500">共 0 頁</p>
+</div>
+<button id="pagenum-reupload-btn" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-lg font-medium transition">重新上傳檔案</button>
+</div>
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="space-y-2">
+<label class="font-bold text-slate-700 block text-sm">頁碼位置：</label>
+<select id="pagenum-position" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+<option value="bottom-center">下方置中</option>
+<option value="bottom-right">下方靠右</option>
+<option value="bottom-left">下方靠左</option>
+<option value="top-center">上方置中</option>
+<option value="top-right">上方靠右</option>
+<option value="top-left">上方靠左</option>
+</select>
+</div>
+
+<div class="space-y-2">
+<label class="font-bold text-slate-700 block text-sm">頁碼格式：</label>
+<select id="pagenum-format" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+<option value="num-only">僅數字 (1, 2, 3...)</option>
+<option value="page-num" selected>第 X 頁 (第 1 頁, 第 2 頁...)</option>
+<option value="num-total">X / Y (1 / 10, 2 / 10...)</option>
+</select>
+</div>
+</div>
+
+<div class="pt-2 flex justify-end">
+<button id="pagenum-submit-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-medium shadow transition flex items-center gap-2"><span>🔢</span> 開始加入頁碼並下載</button>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- ================= 檢視十：解除密碼工具介面 ================= -->
+<div id="view-unlock-pdf" class="hidden space-y-6 max-w-3xl mx-auto">
+<div class="flex items-center gap-3 mb-2">
+<span class="text-3xl">🔓</span>
+<div>
+<h2 class="text-xl font-bold text-slate-800">解除密碼工具</h2>
+<p class="text-sm text-slate-500">輸入密碼解鎖受保護的 PDF，下載後即可免密碼開啟。</p>
+</div>
+</div>
+
+<div class="bg-orange-50 border border-orange-200 rounded-2xl p-5 text-sm text-orange-900 space-y-2">
+<div class="font-bold flex items-center gap-1.5 text-orange-950"><span>💡</span> 功能說明與使用提示</div>
+<ul class="list-disc list-inside space-y-1 text-xs text-orange-800 leading-relaxed">
+<li>若您的 PDF 檔案設有開啟密碼，請在此輸入正確密碼以解除加密鎖定。</li>
+<li>解除後下載的新檔案在日後開啟時將不再需要輸入密碼。</li>
+</ul>
+<div class="mt-2 pt-2 border-t border-orange-200/60 flex items-start gap-1.5 text-xs text-amber-800 font-medium">
+<span>⚠️</span> <span><strong>安全提示：</strong> 密碼僅在您的瀏覽器端進行解密驗證，絕對不會上傳至任何外部伺服器。</span>
+</div>
+</div>
+
+<div id="unlock-upload-section" class="bg-white rounded-2xl shadow-sm border-2 border-dashed border-slate-300 p-10 text-center transition hover:border-orange-500 cursor-pointer">
+<div class="max-w-md mx-auto">
+<div class="text-orange-600 text-5xl mb-3">📁</div>
+<h2 class="text-lg font-semibold text-slate-700 mb-1">將受密碼保護的 PDF 拖曳至此處，或</h2>
+<label class="cursor-pointer text-orange-600 hover:text-orange-700 font-semibold underline inline-block mb-3">
+點擊這裡選擇 PDF 檔案
+<input type="file" id="unlock-file-input" accept="application/pdf" class="hidden">
+</label>
+<p class="text-xs text-slate-400">完全在瀏覽器本地執行，保障隱私安全。</p>
+</div>
+</div>
+
+<div id="unlock-workspace-section" class="hidden space-y-6">
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-wrap items-center justify-between gap-4">
+<div>
+<h3 id="unlock-file-name" class="font-bold text-slate-700 text-lg">filename.pdf</h3>
+<p id="unlock-file-info" class="text-sm text-slate-500">狀態：已載入加密檔案</p>
+</div>
+<button id="unlock-reupload-btn" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-lg font-medium transition">重新上傳檔案</button>
+</div>
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+<h4 class="font-bold text-slate-700 flex items-center gap-2"><span>🔑</span> 輸入檔案密碼</h4>
+<div class="space-y-2">
+<input type="password" id="unlock-password-input" placeholder="請輸入 PDF 開啟密碼..." class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 bg-white">
+</div>
+<div class="pt-2 flex justify-end">
+<button id="unlock-submit-btn" class="bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-xl font-medium shadow transition flex items-center gap-2"><span>🔓</span> 解除密碼並下載檔案</button>
+</div>
+</div>
+</div>
+</div>
+
+</main>
+
+<!-- 頁尾 -->
+<footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
+PDF 智能處理工具箱 &copy; 2026 | 純前端執行，保障您的隱私
+</footer>
+
+<!-- 核心互動邏輯 JavaScript -->
+<script>
+const viewDashboard = document.getElementById('view-dashboard');
+const viewExtract = document.getElementById('view-extract');
+const viewMerge = document.getElementById('view-merge');
+const viewDeletePages = document.getElementById('view-delete-pages');
+const viewRotatePages = document.getElementById('view-rotate-pages');
+const viewSplitPdf = document.getElementById('view-split-pdf');
+const viewCompressPdf = document.getElementById('view-compress-pdf');
+const viewOcrPdf = document.getElementById('view-ocr-pdf');
+const viewAddPageNumbers = document.getElementById('view-add-page-numbers');
+const viewUnlockPdf = document.getElementById('view-unlock-pdf');
+const backHomeBtn = document.getElementById('back-home-btn');
+
+function openTool(toolName) {
+viewDashboard.classList.add('hidden');
+backHomeBtn.classList.remove('hidden');
+viewExtract.classList.add('hidden');
+viewMerge.classList.add('hidden');
+viewDeletePages.classList.add('hidden');
+viewRotatePages.classList.add('hidden');
+viewSplitPdf.classList.add('hidden');
+viewCompressPdf.classList.add('hidden');
+viewOcrPdf.classList.add('hidden');
+viewAddPageNumbers.classList.add('hidden');
+viewUnlockPdf.classList.add('hidden');
+
+if (toolName === 'extract') viewExtract.classList.remove('hidden');
+else if (toolName === 'merge') viewMerge.classList.remove('hidden');
+else if (toolName === 'delete-pages') viewDeletePages.classList.remove('hidden');
+else if (toolName === 'rotate-pages') viewRotatePages.classList.remove('hidden');
+else if (toolName === 'split-pdf') viewSplitPdf.classList.remove('hidden');
+else if (toolName === 'compress-pdf') viewCompressPdf.classList.remove('hidden');
+else if (toolName === 'ocr-pdf') viewOcrPdf.classList.remove('hidden');
+else if (toolName === 'add-page-numbers') viewAddPageNumbers.classList.remove('hidden');
+else if (toolName === 'unlock-pdf') viewUnlockPdf.classList.remove('hidden');
+}
+
+function goHome() {
+viewDashboard.classList.remove('hidden');
+viewExtract.classList.add('hidden');
+viewMerge.classList.add('hidden');
+viewDeletePages.classList.add('hidden');
+viewRotatePages.classList.add('hidden');
+viewSplitPdf.classList.add('hidden');
+viewCompressPdf.classList.add('hidden');
+viewOcrPdf.classList.add('hidden');
+viewAddPageNumbers.classList.add('hidden');
+viewUnlockPdf.classList.add('hidden');
+backHomeBtn.classList.add('hidden');
+}
+
+
+// --- 提取頁面邏輯 ---
+let extractLoadedBytes = null, extractTotalPages = 0, extractOriginalName = "extracted.pdf";
+const extractFileInput = document.getElementById('extract-file-input');
+const extractUploadSection = document.getElementById('extract-upload-section');
+const extractWorkspaceSection = document.getElementById('extract-workspace-section');
+const pageRangeInput = document.getElementById('page-range-input');
+
+async function handleExtractFile(file) {
+if (!file || file.type !== 'application/pdf') { alert('請上傳有效的 PDF 檔案！'); return; }
+extractOriginalName = file.name;
+document.getElementById('extract-file-name').textContent = file.name;
+try {
+extractLoadedBytes = await file.arrayBuffer();
+const pdfProxy = await pdfjsLib.getDocument({ data: extractLoadedBytes }).promise;
+extractTotalPages = pdfProxy.numPages;
+document.getElementById('extract-file-info').textContent = `共 ${extractTotalPages} 頁`;
+pageRangeInput.value = `1-${extractTotalPages}`;
+extractUploadSection.classList.add('hidden');
+extractWorkspaceSection.classList.remove('hidden');
+} catch (err) { alert('無法解析 PDF。'); }
+}
+extractFileInput.addEventListener('change', e => { if (e.target.files[0]) handleExtractFile(e.target.files[0]); });
+extractUploadSection.addEventListener('dragover', e => { e.preventDefault(); extractUploadSection.classList.add('border-indigo-600', 'bg-indigo-50/50'); });
+extractUploadSection.addEventListener('dragleave', e => { e.preventDefault(); extractUploadSection.classList.remove('border-indigo-600', 'bg-indigo-50/50'); });
+extractUploadSection.addEventListener('drop', e => { e.preventDefault(); extractUploadSection.classList.remove('border-indigo-600', 'bg-indigo-50/50'); if (e.dataTransfer.files[0]) handleExtractFile(e.dataTransfer.files[0]); });
+document.getElementById('extract-reupload-btn').addEventListener('click', () => { extractFileInput.value = ''; extractLoadedBytes = null; extractWorkspaceSection.classList.add('hidden'); extractUploadSection.classList.remove('hidden'); });
+
+document.getElementById('extract-submit-btn').addEventListener('click', async () => {
+const val = pageRangeInput.value.trim();
+if (!val) { alert('請輸入頁碼範圍！'); return; }
+const selectedPages = new Set();
+for (let part of val.split(',')) {
+part = part.trim();
+if (part.includes('-')) {
+const [start, end] = part.split('-').map(Number);
+if (!isNaN(start) && !isNaN(end)) for (let p = Math.max(1, start); p <= Math.min(extractTotalPages, end); p++) selectedPages.add(p);
+} else {
+const p = Number(part);
+if (!isNaN(p) && p >= 1 && p <= extractTotalPages) selectedPages.add(p);
+}
+}
+if (selectedPages.size === 0) { alert('沒有有效頁面！'); return; }
+try {
+const pdfDoc = await PDFLib.PDFDocument.load(extractLoadedBytes);
+const subDoc = await PDFLib.PDFDocument.create();
+const sorted = Array.from(selectedPages).sort((a, b) => a - b);
+const copied = await subDoc.copyPages(pdfDoc, sorted.map(p => p - 1));
+copied.forEach(p => subDoc.addPage(p));
+const bytes = await subDoc.save();
+const blob = new Blob([bytes], { type: 'application/pdf' });
+const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `extracted_${extractOriginalName}`; link.click();
+} catch (err) { alert('擷取失敗。'); }
+});
+
+
+// --- 合併 PDF 邏輯 ---
+let mergeFilesList = [];
+const mergeFileInput = document.getElementById('merge-file-input'), mergeAddMoreInput = document.getElementById('merge-add-more-input');
+const mergeUploadSection = document.getElementById('merge-upload-section'), mergeWorkspaceSection = document.getElementById('merge-workspace-section');
+const mergeFileListContainer = document.getElementById('merge-file-list'), mergeFileCount = document.getElementById('merge-file-count');
+
+async function addFilesToMerge(fileList) {
+for (let file of fileList) {
+if (file.type === 'application/pdf') {
+mergeFilesList.push({ file, name: file.name, arrayBuffer: await file.arrayBuffer() });
+}
+}
+updateMergeUI();
+}
+function updateMergeUI() {
+if (mergeFilesList.length > 0) { mergeUploadSection.classList.add('hidden'); mergeWorkspaceSection.classList.remove('hidden'); }
+else { mergeWorkspaceSection.classList.add('hidden'); mergeUploadSection.classList.remove('hidden'); return; }
+mergeFileCount.textContent = `已選擇 ${mergeFilesList.length} 個檔案`;
+mergeFileListContainer.innerHTML = '';
+mergeFilesList.forEach((item, index) => {
+const row = document.createElement('div');
+row.className = 'flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm';
+row.innerHTML = `
+<div class="flex items-center gap-3 truncate">
+<span class="bg-purple-100 text-purple-700 font-bold text-xs w-6 h-6 rounded-full flex items-center justify-center shrink-0">${index + 1}</span>
+<span class="truncate font-medium text-slate-700">${item.name}</span>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<button class="p-1.5 text-slate-500 hover:text-purple-600 transition ${index === 0 ? 'opacity-30 cursor-not-allowed' : ''}" onclick="moveFile(${index}, -1)" ${index === 0 ? 'disabled' : ''}>▲ 上移</button>
+<button class="p-1.5 text-slate-500 hover:text-purple-600 transition ${index === mergeFilesList.length - 1 ? 'opacity-30 cursor-not-allowed' : ''}" onclick="moveFile(${index}, 1)" ${index === mergeFilesList.length - 1 ? 'disabled' : ''}>▼ 下移</button>
+<button class="p-1.5 text-rose-500 hover:text-rose-700 transition ml-2" onclick="removeFile(${index})">✕ 移除</button>
+</div>
+`;
+mergeFileListContainer.appendChild(row);
+});
+}
+window.moveFile = function(index, direction) {
+const target = index + direction;
+if (target < 0 || target >= mergeFilesList.length) return;
+const temp = mergeFilesList[index]; mergeFilesList[index] = mergeFilesList[target]; mergeFilesList[target] = temp;
+updateMergeUI();
+}
+window.removeFile = function(index) { mergeFilesList.splice(index, 1); updateMergeUI(); }
+mergeFileInput.addEventListener('change', e => { if (e.target.files.length) addFilesToMerge(e.target.files); });
+mergeAddMoreInput.addEventListener('change', e => { if (e.target.files.length) addFilesToMerge(e.target.files); });
+mergeUploadSection.addEventListener('dragover', e => { e.preventDefault(); mergeUploadSection.classList.add('border-purple-600', 'bg-purple-50/50'); });
+mergeUploadSection.addEventListener('dragleave', e => { e.preventDefault(); mergeUploadSection.classList.remove('border-purple-600', 'bg-purple-50/50'); });
+mergeUploadSection.addEventListener('drop', e => { e.preventDefault(); mergeUploadSection.classList.remove('border-purple-600', 'bg-purple-50/50'); if (e.dataTransfer.files.length) addFilesToMerge(e.dataTransfer.files); });
+document.getElementById('merge-clear-btn').addEventListener('click', () => { mergeFilesList = []; mergeFileInput.value = ''; mergeAddMoreInput.value = ''; updateMergeUI(); });
+document.getElementById('merge-submit-btn').addEventListener('click', async () => {
+if (mergeFilesList.length < 2) { alert('請至少選擇兩個以上的 PDF！'); return; }
+try {
+const mergedPdf = await PDFLib.PDFDocument.create();
+for (let item of mergeFilesList) {
+const pdfDoc = await PDFLib.PDFDocument.load(item.arrayBuffer);
+const copied = await mergedPdf.copyPages(pdfDoc, pdfDoc.getPageIndices());
+copied.forEach(p => mergedPdf.addPage(p));
+}
+const bytes = await mergedPdf.save();
+const blob = new Blob([bytes], { type: 'application/pdf' });
+const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `merged_${Date.now()}.pdf`; link.click();
+} catch (err) { alert('合併失敗。'); }
+});
+
+
+// --- 刪除頁面邏輯 ---
+let deleteLoadedBytes = null, deleteTotalPages = 0, deleteOriginalName = "deleted.pdf";
+const deleteFileInput = document.getElementById('delete-file-input'), deleteUploadSection = document.getElementById('delete-upload-section'), deleteWorkspaceSection = document.getElementById('delete-workspace-section'), deleteRangeInput = document.getElementById('delete-range-input');
+
+async function handleDeleteFile(file) {
+if (!file || file.type !== 'application/pdf') { alert('請上傳有效的 PDF！'); return; }
+deleteOriginalName = file.name;
+document.getElementById('delete-file-name').textContent = file.name;
+try {
+deleteLoadedBytes = await file.arrayBuffer();
+const pdfProxy = await pdfjsLib.getDocument({ data: deleteLoadedBytes }).promise;
+deleteTotalPages = pdfProxy.numPages;
+document.getElementById('delete-file-info').textContent = `共 ${deleteTotalPages} 頁`;
+deleteUploadSection.classList.add('hidden'); deleteWorkspaceSection.classList.remove('hidden');
+} catch (err) { alert('無法解析。'); }
+}
+deleteFileInput.addEventListener('change', e => { if (e.target.files[0]) handleDeleteFile(e.target.files[0]); });
+deleteUploadSection.addEventListener('dragover', e => { e.preventDefault(); deleteUploadSection.classList.add('border-rose-600', 'bg-rose-50/50'); });
+deleteUploadSection.addEventListener('dragleave', e => { e.preventDefault(); deleteUploadSection.classList.remove('border-rose-600', 'bg-rose-50/50'); });
+deleteUploadSection.addEventListener('drop', e => { e.preventDefault(); deleteUploadSection.classList.remove('border-rose-600', 'bg-rose-50/50'); if (e.dataTransfer.files[0]) handleDeleteFile(e.dataTransfer.files[0]); });
+document.getElementById('delete-reupload-btn').addEventListener('click', () => { deleteFileInput.value = ''; deleteLoadedBytes = null; deleteWorkspaceSection.classList.add('hidden'); deleteUploadSection.classList.remove('hidden'); });
+document.getElementById('delete-submit-btn').addEventListener('click', async () => {
+const val = deleteRangeInput.value.trim();
+if (!val) { alert('請輸入要刪除的頁碼！'); return; }
+const pagesToDelete = new Set();
+for (let part of val.split(',')) {
+part = part.trim();
+if (part.includes('-')) {
+const [start, end] = part.split('-').map(Number);
+if (!isNaN(start) && !isNaN(end)) for (let p = Math.max(1, start); p <= Math.min(deleteTotalPages, end); p++) pagesToDelete.add(p);
+} else {
+const p = Number(part);
+if (!isNaN(p) && p >= 1 && p <= deleteTotalPages) pagesToDelete.add(p);
+}
+}
+const pagesToKeep = [];
+for (let i = 1; i <= deleteTotalPages; i++) if (!pagesToDelete.has(i)) pagesToKeep.push(i);
+if (pagesToKeep.length === 0) { alert('不能刪除所有頁面！'); return; }
+try {
+const pdfDoc = await PDFLib.PDFDocument.load(deleteLoadedBytes);
+const subDoc = await PDFLib.PDFDocument.create();
+const copied = await subDoc.copyPages(pdfDoc, pagesToKeep.map(p => p - 1));
+copied.forEach(p => subDoc.addPage(p));
+const bytes = await subDoc.save();
+const blob = new Blob([bytes], { type: 'application/pdf' });
+const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `deleted_${deleteOriginalName}`; link.click();
+} catch (err) { alert('刪除失敗。'); }
+});
+
+
+// --- 旋轉頁面邏輯 ---
+let rotateLoadedBytes = null, rotateTotalPages = 0, rotateOriginalName = "rotated.pdf", selectedRotateAngle = 90;
+const rotateFileInput = document.getElementById('rotate-file-input'), rotateUploadSection = document.getElementById('rotate-upload-section'), rotateWorkspaceSection = document.getElementById('rotate-workspace-section'), rotateRangeInput = document.getElementById('rotate-range-input');
+
+window.setRotateAngle = function(angle, element) {
+selectedRotateAngle = angle;
+element.parentElement.querySelectorAll('label').forEach(lbl => {
+lbl.className = "cursor-pointer border-2 border-slate-200 bg-white rounded-xl p-3 text-center transition flex flex-col items-center justify-center gap-1 select-none";
+lbl.querySelector('span:first-child').className = "text-lg font-bold text-slate-700";
+lbl.querySelector('span:last-child').className = "text-xs text-slate-500";
+});
+element.className = "cursor-pointer border-2 border-amber-500 bg-amber-50/50 rounded-xl p-3 text-center transition flex flex-col items-center justify-center gap-1 select-none";
+element.querySelector('span:first-child').className = "text-lg font-bold text-amber-700";
+element.querySelector('span:last-child').className = "text-xs text-amber-600";
+}
+async function handleRotateFile(file) {
+if (!file || file.type !== 'application/pdf') { alert('請上傳有效的 PDF！'); return; }
+rotateOriginalName = file.name;
+document.getElementById('rotate-file-name').textContent = file.name;
+try {
+rotateLoadedBytes = await file.arrayBuffer();
+const pdfProxy = await pdfjsLib.getDocument({ data: rotateLoadedBytes }).promise;
+rotateTotalPages = pdfProxy.numPages;
+document.getElementById('rotate-file-info').textContent = `共 ${rotateTotalPages} 頁`;
+rotateRangeInput.value = "all";
+rotateUploadSection.classList.add('hidden'); rotateWorkspaceSection.classList.remove('hidden');
+} catch (err) { alert('無法解析。'); }
+}
+rotateFileInput.addEventListener('change', e => { if (e.target.files[0]) handleRotateFile(e.target.files[0]); });
+rotateUploadSection.addEventListener('dragover', e => { e.preventDefault(); rotateUploadSection.classList.add('border-amber-600', 'bg-amber-50/50'); });
+rotateUploadSection.addEventListener('dragleave', e => { e.preventDefault(); rotateUploadSection.classList.remove('border-amber-600', 'bg-amber-50/50'); });
+rotateUploadSection.addEventListener('drop', e => { e.preventDefault(); rotateUploadSection.classList.remove('border-amber-600', 'bg-amber-50/50'); if (e.dataTransfer.files[0]) handleRotateFile(e.dataTransfer.files[0]); });
+document.getElementById('rotate-reupload-btn').addEventListener('click', () => { rotateFileInput.value = ''; rotateLoadedBytes = null; rotateWorkspaceSection.classList.add('hidden'); rotateUploadSection.classList.remove('hidden'); });
+document.getElementById('rotate-submit-btn').addEventListener('click', async () => {
+const val = rotateRangeInput.value.trim().toLowerCase();
+if (!val) { alert('請輸入範圍！'); return; }
+const pagesToRotate = new Set();
+if (val === 'all') { for (let i = 1; i <= rotateTotalPages; i++) pagesToRotate.add(i); }
+else {
+for (let part of val.split(',')) {
+part = part.trim();
+if (part.includes('-')) {
+const [start, end] = part.split('-').map(Number);
+if (!isNaN(start) && !isNaN(end)) for (let p = Math.max(1, start); p <= Math.min(rotateTotalPages, end); p++) pagesToRotate.add(p);
+} else {
+const p = Number(part);
+if (!isNaN(p) && p >= 1 && p <= rotateTotalPages) pagesToRotate.add(p);
+}
+}
+}
+try {
+const pdfDoc = await PDFLib.PDFDocument.load(rotateLoadedBytes);
+pdfDoc.getPages().forEach((page, index) => {
+if (pagesToRotate.has(index + 1)) page.setRotation(PDFLib.degrees(page.getRotation().angle + selectedRotateAngle));
+});
+const bytes = await pdfDoc.save();
+const blob = new Blob([bytes], { type: 'application/pdf' });
+const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `rotated_${rotateOriginalName}`; link.click();
+} catch (err) { alert('旋轉失敗。'); }
+});
+
+
+// --- 分割 PDF 邏輯 ---
+let splitLoadedBytes = null, splitTotalPages = 0, splitOriginalName = "split.pdf";
+const splitFileInput = document.getElementById('split-file-input'), splitUploadSection = document.getElementById('split-upload-section'), splitWorkspaceSection = document.getElementById('split-workspace-section');
+const splitParamInput = document.getElementById('split-param-input'), splitInputLabel = document.getElementById('split-input-label'), splitInputHint = document.getElementById('split-input-hint'), splitInputContainer = document.getElementById('split-input-container');
+
+window.toggleSplitMode = function(mode) {
+if (mode === 'pages') { splitInputContainer.style.display = 'block'; splitInputLabel.textContent = "輸入每個檔案包含的頁數："; splitParamInput.value = "5"; splitInputHint.textContent = "範例：5（表示每 5 頁分成一個檔案）"; }
+else if (mode === 'ranges') { splitInputContainer.style.display = 'block'; splitInputLabel.textContent = "輸入分割範圍（多個範圍請用逗號隔開）："; splitParamInput.value = "1-3, 4-7, 8-10"; splitInputHint.textContent = "範例：1-3, 4-7, 8-10"; }
+else if (mode === 'single') { splitInputContainer.style.display = 'none'; }
+}
+async function handleSplitFile(file) {
+if (!file || file.type !== 'application/pdf') { alert('請上傳有效的 PDF！'); return; }
+splitOriginalName = file.name;
+document.getElementById('split-file-name').textContent = file.name;
+try {
+splitLoadedBytes = await file.arrayBuffer();
+const pdfProxy = await pdfjsLib.getDocument({ data: splitLoadedBytes }).promise;
+splitTotalPages = pdfProxy.numPages;
+document.getElementById('split-file-info').textContent = `共 ${splitTotalPages} 頁`;
+splitUploadSection.classList.add('hidden'); splitWorkspaceSection.classList.remove('hidden');
+} catch (err) { alert('無法解析。'); }
+}
+splitFileInput.addEventListener('change', e => { if (e.target.files[0]) handleSplitFile(e.target.files[0]); });
+splitUploadSection.addEventListener('dragover', e => { e.preventDefault(); splitUploadSection.classList.add('border-teal-600', 'bg-teal-50/50'); });
+splitUploadSection.addEventListener('dragleave', e => { e.preventDefault(); splitUploadSection.classList.remove('border-teal-600', 'bg-teal-50/50'); });
+splitUploadSection.addEventListener('drop', e => { e.preventDefault(); splitUploadSection.classList.remove('border-teal-600', 'bg-teal-50/50'); if (e.dataTransfer.files[0]) handleSplitFile(e.dataTransfer.files[0]); });
+document.getElementById('split-reupload-btn').addEventListener('click', () => { splitFileInput.value = ''; splitLoadedBytes = null; splitWorkspaceSection.classList.add('hidden'); splitUploadSection.classList.remove('hidden'); });
+document.getElementById('split-submit-btn').addEventListener('click', async () => {
+const mode = document.querySelector('input[name="split-mode"]:checked').value;
+const paramVal = splitParamInput.value.trim();
+try {
+const pdfDoc = await PDFLib.PDFDocument.load(splitLoadedBytes);
+const zip = new JSZip(), baseName = splitOriginalName.replace(/\.[^/.]+$/, "");
+if (mode === 'single') {
+for (let i = 1; i <= splitTotalPages; i++) {
+const subDoc = await PDFLib.PDFDocument.create();
+const [p] = await subDoc.copyPages(pdfDoc, [i - 1]);
+subDoc.addPage(p);
+zip.file(`${baseName}_page_${i}.pdf`, await subDoc.save());
+}
+} else if (mode === 'pages') {
+const perPage = parseInt(paramVal);
+if (isNaN(perPage) || perPage <= 0) { alert('請輸入有效數字！'); return; }
+let idx = 1;
+for (let start = 1; start <= splitTotalPages; start += perPage) {
+const end = Math.min(splitTotalPages, start + perPage - 1);
+const subDoc = await PDFLib.PDFDocument.create();
+const indices = []; for (let p = start; p <= end; p++) indices.push(p - 1);
+const copied = await subDoc.copyPages(pdfDoc, indices);
+copied.forEach(p => subDoc.addPage(p));
+zip.file(`${baseName}_part_${idx}_p${start}-${end}.pdf`, await subDoc.save());
+idx++;
+}
+} else if (mode === 'ranges') {
+let idx = 1;
+for (let r of paramVal.split(',')) {
+r = r.trim();
+const subDoc = await PDFLib.PDFDocument.create();
+const indices = [];
+if (r.includes('-')) {
+const [start, end] = r.split('-').map(Number);
+if (!isNaN(start) && !isNaN(end)) for (let p = Math.max(1, start); p <= Math.min(splitTotalPages, end); p++) indices.push(p - 1);
+} else {
+const p = Number(r);
+if (!isNaN(p) && p >= 1 && p <= splitTotalPages) indices.push(p - 1);
+}
+if (indices.length > 0) {
+const copied = await subDoc.copyPages(pdfDoc, indices);
+copied.forEach(p => subDoc.addPage(p));
+zip.file(`${baseName}_range_${idx}_(${r}).pdf`, await subDoc.save());
+idx++;
+}
+}
+}
+const content = await zip.generateAsync({ type: "blob" });
+const link = document.createElement('a'); link.href = URL.createObjectURL(content); link.download = `split_${baseName}.zip`; link.click();
+} catch (err) { alert('分割失敗。'); }
+});
+
+
+// --- 壓縮 PDF 邏輯 ---
+let compressLoadedBytes = null, compressTotalPages = 0, compressOriginalName = "compressed.pdf";
+const compressFileInput = document.getElementById('compress-file-input'), compressUploadSection = document.getElementById('compress-upload-section'), compressWorkspaceSection = document.getElementById('compress-workspace-section');
+
+async function handleCompressFile(file) {
+if (!file || file.type !== 'application/pdf') { alert('請上傳有效的 PDF！'); return; }
+compressOriginalName = file.name;
+document.getElementById('compress-file-name').textContent = file.name;
+try {
+compressLoadedBytes = await file.arrayBuffer();
+const pdfProxy = await pdfjsLib.getDocument({ data: compressLoadedBytes }).promise;
+compressTotalPages = pdfProxy.numPages;
+const sizeKb = (file.size / 1024).toFixed(1);
+document.getElementById('compress-file-info').textContent = `共 ${compressTotalPages} 頁 (原始大小: ${sizeKb} KB)`;
+compressUploadSection.classList.add('hidden'); compressWorkspaceSection.classList.remove('hidden');
+} catch (err) { alert('無法解析。'); }
+}
+compressFileInput.addEventListener('change', e => { if (e.target.files[0]) handleCompressFile(e.target.files[0]); });
+compressUploadSection.addEventListener('dragover', e => { e.preventDefault(); compressUploadSection.classList.add('border-cyan-600', 'bg-cyan-50/50'); });
+compressUploadSection.addEventListener('dragleave', e => { e.preventDefault(); compressUploadSection.classList.remove('border-cyan-600', 'bg-cyan-50/50'); });
+compressUploadSection.addEventListener('drop', e => { e.preventDefault(); compressUploadSection.classList.remove('border-cyan-600', 'bg-cyan-50/50'); if (e.dataTransfer.files[0]) handleCompressFile(e.dataTransfer.files[0]); });
+document.getElementById('compress-reupload-btn').addEventListener('click', () => { compressFileInput.value = ''; compressLoadedBytes = null; compressWorkspaceSection.classList.add('hidden'); compressUploadSection.classList.remove('hidden'); });
+
+document.getElementById('compress-submit-btn').addEventListener('click', async () => {
+const level = document.querySelector('input[name="compress-level"]:checked').value;
+let scale = 1.0, quality = 0.85;
+if (level === 'low') { scale = 1.0; quality = 0.8; }
+else if (level === 'medium') { scale = 0.85; quality = 0.65; }
+else if (level === 'high') { scale = 0.7; quality = 0.45; }
+else if (level === 'max') { scale = 0.55; quality = 0.25; }
+
+const progressContainer = document.getElementById('compress-progress-container');
+const progressBar = document.getElementById('compress-progress-bar');
+const progressPct = document.getElementById('compress-progress-pct');
+const statusText = document.getElementById('compress-status-text');
+progressContainer.classList.remove('hidden');
+
+try {
+const loadingTask = pdfjsLib.getDocument({ data: compressLoadedBytes });
+const pdfDocProxy = await loadingTask.promise;
+const newPdfDoc = await PDFLib.PDFDocument.create();
+
+for (let i = 1; i <= compressTotalPages; i++) {
+statusText.textContent = `正在壓縮第 ${i} / ${compressTotalPages} 頁...`;
+const pct = Math.round((i / compressTotalPages) * 100);
+progressBar.style.width = `${pct}%`;
+progressPct.textContent = `${pct}%`;
+
+const page = await pdfDocProxy.getPage(i);
+const viewport = page.getViewport({ scale: scale });
+const canvas = document.createElement('canvas');
+const context = canvas.getContext('2d');
+canvas.height = viewport.height;
+canvas.width = viewport.width;
+
+await page.render({ canvasContext: context, viewport: viewport }).promise;
+
+const imgDataUrl = canvas.toDataURL('image/jpeg', quality);
+const jpgImageBytes = await fetch(imgDataUrl).then(res => res.arrayBuffer());
+const embeddedImage = await newPdfDoc.embedJpg(jpgImageBytes);
+
+const newPage = newPdfDoc.addPage([viewport.width / scale, viewport.height / scale]);
+newPage.drawImage(embeddedImage, {
+x: 0,
+y: 0,
+width: newPage.getWidth(),
+height: newPage.getHeight(),
+});
+}
+
+statusText.textContent = '壓縮完成，正在產生檔案...';
+const compressedBytes = await newPdfDoc.save();
+const blob = new Blob([compressedBytes], { type: 'application/pdf' });
+const link = document.createElement('a');
+link.href = URL.createObjectURL(blob);
+link.download = `compressed_${compressOriginalName}`;
+link.click();
+progressContainer.classList.add('hidden');
+} catch (err) {
+alert('壓縮失敗。');
+console.error(err);
+progressContainer.classList.add('hidden');
+}
+});
+
+
+// --- OCR 文字辨識邏輯 ---
+let ocrLoadedBytes = null, ocrTotalPages = 0, ocrOriginalName = "ocr.pdf";
+const ocrFileInput = document.getElementById('ocr-file-input');
+const ocrUploadSection = document.getElementById('ocr-upload-section');
+const ocrWorkspaceSection = document.getElementById('ocr-workspace-section');
+const ocrPageSelect = document.getElementById('ocr-page-select');
+const ocrResultTextarea = document.getElementById('ocr-result-textarea');
+
+async function handleOcrFile(file) {
+if (!file || file.type !== 'application/pdf') { alert('請上傳有效的 PDF！'); return; }
+ocrOriginalName = file.name;
+document.getElementById('ocr-file-name').textContent = file.name;
+try {
+ocrLoadedBytes = await file.arrayBuffer();
+const pdfProxy = await pdfjsLib.getDocument({ data: ocrLoadedBytes }).promise;
+ocrTotalPages = pdfProxy.numPages;
+document.getElementById('ocr-file-info').textContent = `共 ${ocrTotalPages} 頁`;
+
+ocrPageSelect.innerHTML = '';
+for (let i = 1; i <= ocrTotalPages; i++) {
+const opt = document.createElement('option');
+opt.value = i;
+opt.textContent = `第 ${i} 頁`;
+ocrPageSelect.appendChild(opt);
+}
+
+ocrUploadSection.classList.add('hidden');
+ocrWorkspaceSection.classList.remove('hidden');
+
+runOcrForPage(1);
+} catch (err) { alert('無法解析 PDF。'); }
+}
+
+async function runOcrForPage(pageNum) {
+const progressContainer = document.getElementById('ocr-progress-container');
+const progressBar = document.getElementById('ocr-progress-bar');
+const progressPct = document.getElementById('ocr-progress-pct');
+const statusText = document.getElementById('ocr-status-text');
+
+progressContainer.classList.remove('hidden');
+ocrResultTextarea.value = "正在載入頁面並進行 OCR 辨識（繁體中文與英文）[span_8](start_span)[span_8](end_span)...";
+
+try {
+const loadingTask = pdfjsLib.getDocument({ data: ocrLoadedBytes });
+const pdfDocProxy = await loadingTask.promise;
+const page = await pdfDocProxy.getPage(pageNum);
+
+const viewport = page.getViewport({ scale: 2.0 });
+const canvas = document.createElement('canvas');
+const context = canvas.getContext('2d');
+canvas.height = viewport.height;
+canvas.width = viewport.width;
+
+await page.render({ canvasContext: context, viewport: viewport }).promise;
+const imgDataUrl = canvas.toDataURL('image/png');
+
+const worker = await Tesseract.createWorker();
+await worker.loadLanguage('chi_tra+eng');
+await worker.initialize('chi_tra+eng');
+
+statusText.textContent = `正在辨識第 ${pageNum} 頁文字中...`;
+progressBar.style.width = `50%`;
+progressPct.textContent = `50%`;
+
+const ret = await worker.recognize(imgDataUrl);
+await worker.terminate();
+
+progressBar.style.width = `100%`;
+progressPct.textContent = `100%`;
+statusText.textContent = `第 ${pageNum} 頁辨識完成！`;
+
+ocrResultTextarea.value = ret.data.text.trim() ? ret.data.text : "（此頁面未檢測到文字或無法辨識）";
+
+setTimeout(() => {
+progressContainer.classList.add('hidden');
+}, 1000);
+
+} catch (err) {
+console.error(err);
+alert('OCR 辨識過程發生錯誤。');
+ocrResultTextarea.value = "辨識失敗。";
+progressContainer.classList.add('hidden');
+}
+}
+
+ocrFileInput.addEventListener('change', e => { if (e.target.files[0]) handleOcrFile(e.target.files[0]); });
+ocrUploadSection.addEventListener('dragover', e => { e.preventDefault(); ocrUploadSection.classList.add('border-blue-600', 'bg-blue-50/50'); });
+ocrUploadSection.addEventListener('dragleave', e => { e.preventDefault(); ocrUploadSection.classList.remove('border-blue-600', 'bg-blue-50/50'); });
+ocrUploadSection.addEventListener('drop', e => { e.preventDefault(); ocrUploadSection.classList.remove('border-blue-600', 'bg-blue-50/50'); if (e.dataTransfer.files[0]) handleOcrFile(e.dataTransfer.files[0]); });
+document.getElementById('ocr-reupload-btn').addEventListener('click', () => { ocrFileInput.value = ''; ocrLoadedBytes = null; ocrWorkspaceSection.classList.add('hidden'); ocrUploadSection.classList.remove('hidden'); });
+
+ocrPageSelect.addEventListener('change', e => {
+const pageNum = parseInt(e.target.value);
+runOcrForPage(pageNum);
+});
+
+document.getElementById('ocr-copy-btn').addEventListener('click', () => {
+if (!ocrResultTextarea.value) return;
+navigator.clipboard.writeText(ocrResultTextarea.value).then(() => {
+alert('已成功複製辨識結果到剪貼簿！');
+});
+});
+
+document.getElementById('ocr-download-txt-btn').addEventListener('click', () => {
+const text = ocrResultTextarea.value;
+if (!text) return;
+const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+const link = document.createElement('a');
+link.href = URL.createObjectURL(blob);
+link.download = `${ocrOriginalName}_page_${ocrPageSelect.value}_ocr.txt`;
+link.click();
+});
+
+
+
+// --- 加入頁碼邏輯 ---
+let pagenumLoadedBytes = null, pagenumTotalPages = 0, pagenumOriginalName = "numbered.pdf";
+const pagenumFileInput = document.getElementById('pagenum-file-input');
+const pagenumUploadSection = document.getElementById('pagenum-upload-section');
+const pagenumWorkspaceSection = document.getElementById('pagenum-workspace-section');
+
+async function handlePagenumFile(file) {
+if (!file || file.type !== 'application/pdf') { alert('請上傳有效的 PDF！'); return; }
+pagenumOriginalName = file.name;
+document.getElementById('pagenum-file-name').textContent = file.name;
+try {
+pagenumLoadedBytes = await file.arrayBuffer();
+const pdfProxy = await pdfjsLib.getDocument({ data: pagenumLoadedBytes }).promise;
+pagenumTotalPages = pdfProxy.numPages;
+document.getElementById('pagenum-file-info').textContent = `共 ${pagenumTotalPages} 頁`;
+pagenumUploadSection.classList.add('hidden');
+pagenumWorkspaceSection.classList.remove('hidden');
+} catch (err) { alert('無法解析 PDF。'); }
+}
+
+pagenumFileInput.addEventListener('change', e => { if (e.target.files[0]) handlePagenumFile(e.target.files[0]); });
+pagenumUploadSection.addEventListener('dragover', e => { e.preventDefault(); pagenumUploadSection.classList.add('border-emerald-600', 'bg-emerald-50/50'); });
+pagenumUploadSection.addEventListener('dragleave', e => { e.preventDefault(); pagenumUploadSection.classList.remove('border-emerald-600', 'bg-emerald-50/50'); });
+pagenumUploadSection.addEventListener('drop', e => { e.preventDefault(); pagenumUploadSection.classList.remove('border-emerald-600', 'bg-emerald-50/50'); if (e.dataTransfer.files[0]) handlePagenumFile(e.dataTransfer.files[0]); });
+document.getElementById('pagenum-reupload-btn').addEventListener('click', () => { pagenumFileInput.value = ''; pagenumLoadedBytes = null; pagenumWorkspaceSection.classList.add('hidden'); pagenumUploadSection.classList.remove('hidden'); });
+
+document.getElementById('pagenum-submit-btn').addEventListener('click', async () => {
+const position = document.getElementById('pagenum-position').value;
+const format = document.getElementById('pagenum-format').value;
+
+try {
+const loadingTask = pdfjsLib.getDocument({ data: pagenumLoadedBytes });
+const pdfDocProxy = await loadingTask.promise;
+const newPdfDoc = await PDFLib.PDFDocument.create();
+
+for (let i = 1; i <= pagenumTotalPages; i++) {
+const page = await pdfDocProxy.getPage(i);
+const viewport = page.getViewport({ scale: 2.0 }); // 2x scale for crisp quality
+const canvas = document.createElement('canvas');
+const context = canvas.getContext('2d');
+canvas.height = viewport.height;
+canvas.width = viewport.width;
+
+await page.render({ canvasContext: context, viewport: viewport }).promise;
+
+// Draw page number on canvas
+const pageNum = i;
+let text = `${pageNum}`;
+if (format === 'page-num') text = `第 ${pageNum} 頁`;
+else if (format === 'num-total') text = `${pageNum} / ${pagenumTotalPages}`;
+
+context.font = 'bold 20px sans-serif';
+context.fillStyle = 'rgba(80, 80, 80, 0.85)';
+const textMetrics = context.measureText(text);
+const textWidth = textMetrics.width;
+
+const canvasWidth = canvas.width;
+const canvasHeight = canvas.height;
+
+let x = canvasWidth / 2 - textWidth / 2;
+let y = canvasHeight - 40;
+
+if (position === 'bottom-center') {
+x = canvasWidth / 2 - textWidth / 2;
+y = canvasHeight - 40;
+} else if (position === 'bottom-right') {
+x = canvasWidth - textWidth - 60;
+y = canvasHeight - 40;
+} else if (position === 'bottom-left') {
+x = 60;
+y = canvasHeight - 40;
+} else if (position === 'top-center') {
+x = canvasWidth / 2 - textWidth / 2;
+y = 50;
+} else if (position === 'top-right') {
+x = canvasWidth - textWidth - 60;
+y = 50;
+} else if (position === 'top-left') {
+x = 60;
+y = 50;
+}
+
+context.fillText(text, x, y);
+
+const imgDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+const jpgBytes = await fetch(imgDataUrl).then(res => res.arrayBuffer());
+const embeddedImage = await newPdfDoc.embedJpg(jpgBytes);
+
+const originalViewport = page.getViewport({ scale: 1.0 });
+const newPage = newPdfDoc.addPage([originalViewport.width, originalViewport.height]);
+newPage.drawImage(embeddedImage, {
+x: 0,
+y: 0,
+width: newPage.getWidth(),
+height: newPage.getHeight(),
+});
+}
+
+const bytes = await newPdfDoc.save();
+const blob = new Blob([bytes], { type: 'application/pdf' });
+const link = document.createElement('a');
+link.href = URL.createObjectURL(blob);
+link.download = `numbered_${pagenumOriginalName}`;
+link.click();
+} catch (err) {
+console.error(err);
+alert('加入頁碼失敗。');
+}
+});
+
+
+
+// --- 解除密碼邏輯 ---
+let unlockLoadedFile = null, unlockOriginalName = "unlocked.pdf";
+const unlockFileInput = document.getElementById('unlock-file-input');
+const unlockUploadSection = document.getElementById('unlock-upload-section');
+const unlockWorkspaceSection = document.getElementById('unlock-workspace-section');
+const unlockPasswordInput = document.getElementById('unlock-password-input');
+
+async function handleUnlockFile(file) {
+if (!file || file.type !== 'application/pdf') { alert('請上傳有效的 PDF！'); return; }
+unlockOriginalName = file.name;
+document.getElementById('unlock-file-name').textContent = file.name;
+unlockLoadedFile = file;
+unlockUploadSection.classList.add('hidden');
+unlockWorkspaceSection.classList.remove('hidden');
+unlockPasswordInput.value = '';
+}
+
+unlockFileInput.addEventListener('change', e => { if (e.target.files[0]) handleUnlockFile(e.target.files[0]); });
+unlockUploadSection.addEventListener('dragover', e => { e.preventDefault(); unlockUploadSection.classList.add('border-orange-600', 'bg-orange-50/50'); });
+unlockUploadSection.addEventListener('dragleave', e => { e.preventDefault(); unlockUploadSection.classList.remove('border-orange-600', 'bg-orange-50/50'); });
+unlockUploadSection.addEventListener('drop', e => { e.preventDefault(); unlockUploadSection.classList.remove('border-orange-600', 'bg-orange-50/50'); if (e.dataTransfer.files[0]) handleUnlockFile(e.dataTransfer.files[0]); });
+document.getElementById('unlock-reupload-btn').addEventListener('click', () => { unlockFileInput.value = ''; unlockLoadedFile = null; unlockWorkspaceSection.classList.add('hidden'); unlockUploadSection.classList.remove('hidden'); });
+
+document.getElementById('unlock-submit-btn').addEventListener('click', async () => {
+const password = unlockPasswordInput.value;
+if (!unlockLoadedFile) return;
+
+try {
+const arrayBuffer = await unlockLoadedFile.arrayBuffer();
+
+// 使用 PDF.js 嘗試解密載入
+const loadingTask = pdfjsLib.getDocument({
+data: arrayBuffer,
+password: password
+});
+
+const pdfProxy = await loadingTask.promise;
+const numPages = pdfProxy.numPages;
+
+// 透過 pdf-lib 重新建立一份沒有密碼的新 PDF
+// 注意：pdf-lib 載入時若原檔有密碼且未提供可能會報錯，因此我們透過 pdf-js 渲染頁面或直接用 pdf-lib 嘗試載入
+let pdfDoc;
+try {
+pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer, { password: password });
+} catch (e) {
+// 若 pdf-lib 無法直接解密載入，透過重建頁面方式清除密碼保護
+pdfDoc = await PDFLib.PDFDocument.create();
+for (let i = 1; i <= numPages; i++) {
+const pageProxy = await pdfProxy.getPage(i);
+const viewport = pageProxy.getViewport({ scale: 1.5 });
+const canvas = document.createElement('canvas');
+const context = canvas.getContext('2d');
+canvas.height = viewport.height;
+canvas.width = viewport.width;
+
+await pageProxy.render({ canvasContext: context, viewport: viewport }).promise;
+const imgDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+const jpgBytes = await fetch(imgDataUrl).then(res => res.arrayBuffer());
+const embeddedImage = await pdfDoc.embedJpg(jpgBytes);
+
+const newPage = pdfDoc.addPage([viewport.width / 1.5, viewport.height / 1.5]);
+newPage.drawImage(embeddedImage, {
+x: 0,
+y: 0,
+width: newPage.getWidth(),
+height: newPage.getHeight(),
+});
+}
+}
+
+const bytes = await pdfDoc.save();
+const blob = new Blob([bytes], { type: 'application/pdf' });
+const link = document.createElement('a');
+link.href = URL.createObjectURL(blob);
+link.download = `unlocked_${unlockOriginalName}`;
+link.click();
+alert('密碼解除成功，檔案已下載！');
+
+} catch (err) {
+console.error(err);
+alert('解密失敗！密碼可能錯誤或檔案結構不支援。');
+}
+});
+</script>
+</body>
+</html>
